@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student ID Card Generator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: #eef2f8;
+    padding: 30px 15px;
+    color: #172554;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 30px;
+}
+
+.main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px #0000000c;
+}
+
+h3 {
+    margin-bottom: 18px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 12px 0 5px;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+.preview {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.id-card {
+    width: 320px;
+    max-width: 100%;
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px #0002;
+    border: 1px solid #e2e8f0;
+}
+
+.card-header {
+    background: #172b64;
+    color: white;
+    text-align: center;
+    padding: 20px 10px;
+}
+
+.card-header h2 {
+    font-size: 19px;
+}
+
+.card-header p {
+    font-size: 11px;
+    margin-top: 5px;
+    color: #cbd5e1;
+}
+
+.photo {
+    width: 100px;
+    height: 110px;
+    object-fit: cover;
+    display: block;
+    margin: 20px auto 12px;
+    border: 3px solid #2563eb;
+    border-radius: 10px;
+    background: #e2e8f0;
+}
+
+.student-name {
+    text-align: center;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.student-role {
+    text-align: center;
+    color: #2563eb;
+    font-size: 12px;
+    margin: 5px 0 18px;
+}
+
+.details {
+    padding: 0 22px 20px;
+}
+
+.details p {
+    font-size: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.details strong {
+    display: inline-block;
+    width: 90px;
+}
+
+.card-footer {
+    background: #172b64;
+    color: white;
+    text-align: center;
+    padding: 12px;
+    font-size: 11px;
+}
+
+@media(max-width:700px) {
+    .main {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🪪 Student ID Card Generator</h1>
+<p class="subtitle">Create and download your digital student ID card.</p>
+
+<div class="main">
+
+<div class="panel">
+<h3>Enter Student Details</h3>
+
+<label>Student Name</label>
+<input id="name" placeholder="Enter full name" value="Karuna Shankar">
+
+<label>Roll Number</label>
+<input id="roll" placeholder="Enter roll number" value="CSDS001">
+
+<label>Course / Branch</label>
+<input id="course" placeholder="Enter course" value="B.Tech CS-DS">
+
+<label>College Name</label>
+<input id="college" placeholder="Enter college name" value="SRGI Lucknow">
+
+<label>Session</label>
+<input id="session" placeholder="2026-2030" value="2026-2030">
+
+<label>Upload Student Photo</label>
+<input id="photoInput" type="file" accept="image/*">
+
+<button onclick="updateCard()">Generate ID Card</button>
+<button onclick="downloadCard()">Download ID Card PNG</button>
+</div>
+
+<div class="panel preview">
+<h3>Live Preview</h3>
+
+<div class="id-card" id="idCard">
+
+<div class="card-header">
+<h2 id="cardCollege">SRGI Lucknow</h2>
+<p>STUDENT IDENTITY CARD</p>
+</div>
+
+<img id="cardPhoto" class="photo"
+src="https://placehold.co/200x220/e2e8f0/475569?text=PHOTO"
+alt="Student Photo">
+
+<div class="student-name" id="cardName">Karuna Shankar</div>
+<div class="student-role" id="cardCourse">B.Tech CS-DS</div>
+
+<div class="details">
+<p><strong>Roll No:</strong><span id="cardRoll">CSDS001</span></p>
+<p><strong>Session:</strong><span id="cardSession">2026-2030</span></p>
+</div>
+
+<div class="card-footer">
+VALID STUDENT IDENTITY CARD
+</div>
+
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+const fields = {
+    name: "cardName",
+    roll: "cardRoll",
+    course: "cardCourse",
+    college: "cardCollege",
+    session: "cardSession"
+};
+
+function updateCard() {
+    for (const inputId in fields) {
+        const value = document.getElementById(inputId).value.trim();
+        if (!value) {
+            alert("Please fill all student details.");
+            return;
+        }
+        document.getElementById(fields[inputId]).textContent = value;
+    }
+}
+
+document.getElementById("photoInput").addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image.");
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        document.getElementById("cardPhoto").src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+});
+
+async function downloadCard() {
+    updateCard();
+
+    if (!document.getElementById("name").value.trim()) return;
+
+    const card = document.getElementById("idCard");
+
+    try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = 640;
+        canvas.height = 900;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, 640, 900);
+
+        ctx.fillStyle = "#172b64";
+        ctx.fillRect(0, 0, 640, 180);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 36px Arial";
+        ctx.fillText(document.getElementById("cardCollege").textContent, 320, 75);
+        ctx.font = "22px Arial";
+        ctx.fillText("STUDENT IDENTITY CARD", 320, 125);
+
+        const photo = document.getElementById("cardPhoto");
+
+        if (photo.complete && photo.naturalWidth > 0) {
+            const size = 210;
+            const ratio = Math.max(size / photo.naturalWidth, 220 / photo.naturalHeight);
+            const width = photo.naturalWidth * ratio;
+            const height = photo.naturalHeight * ratio;
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(215, 210, size, 220, 15);
+            ctx.clip();
+            ctx.drawImage(photo, 320 - width / 2, 320 - height / 2, width, height);
+            ctx.restore();
+        }
+
+        ctx.fillStyle = "#172554";
+        ctx.font = "bold 36px Arial";
+        ctx.fillText(document.getElementById("cardName").textContent, 320, 490);
+
+        ctx.fillStyle = "#2563eb";
+        ctx.font = "24px Arial";
+        ctx.fillText(document.getElementById("cardCourse").textContent, 320, 535);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#334155";
+        ctx.font = "25px Arial";
+
+        ctx.fillText("Roll No: " + document.getElementById("cardRoll").textContent, 65, 625);
+        ctx.fillText("Session: " + document.getElementById("cardSession").textContent, 65, 685);
+
+        ctx.fillStyle = "#172b64";
+        ctx.fillRect(0, 820, 640, 80);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "20px Arial";
+        ctx.fillText("VALID STUDENT IDENTITY CARD", 320, 867);
+
+        const link = document.createElement("a");
+        link.download = "student-id-card.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+
+    } catch(error) {
+        alert("Could not generate the card. Please try another photo.");
+    }
+}
+</script>
+
+</body>
+</html>
